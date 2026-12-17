@@ -7,7 +7,7 @@ import tkinter as tk
 from datetime import datetime
 from tkinter import messagebox, ttk
 
-from exporter import DEFAULT_FILE, save_response_to_csv
+from exporter import DEFAULT_EXCEL_FILE, DEFAULT_FILE, save_response
 from survey import validate_response
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -82,7 +82,7 @@ class SurveyApp:
         ).pack(side="left", padx=6)
 
         ttk.Button(
-            buttons_frame, text="Открыть таблицу", command=self.open_table
+            buttons_frame, text="Открыть Excel", command=self.open_table
         ).pack(side="left", padx=6)
 
         ttk.Button(
@@ -92,7 +92,7 @@ class SurveyApp:
         frame.columnconfigure(1, weight=1)
 
     def submit_form(self) -> None:
-        """Собирает данные из полей, проверяет и сохраняет в CSV."""
+        """Собирает данные из полей, проверяет и сохраняет в Excel и CSV."""
         data = {
             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "full_name": self.entry_name.get().strip(),
@@ -104,7 +104,7 @@ class SurveyApp:
 
         try:
             validate_response(data)
-            save_response_to_csv(data)
+            save_response(data)
         except ValueError as exc:
             logger.warning("Ошибка валидации в GUI: %s", exc)
             messagebox.showerror("Ошибка ввода", str(exc))
@@ -113,13 +113,13 @@ class SurveyApp:
             logger.error("Ошибка записи файла в GUI: %s", exc)
             messagebox.showerror(
                 "Ошибка сохранения",
-                f"Не удалось записать файл:\n{exc}",
+                f"Не удалось записать файл (закройте Excel, если он открыт):\n{exc}",
             )
             return
 
         messagebox.showinfo(
             "Готово",
-            f"Анкета сохранена в файл:\n{DEFAULT_FILE}",
+            f"Анкета сохранена в файлы:\n• {DEFAULT_EXCEL_FILE}\n• {DEFAULT_FILE}",
         )
         self.clear_form()
 
@@ -134,18 +134,18 @@ class SurveyApp:
         self.entry_name.focus()
 
     def open_table(self) -> None:
-        """Открывает файл с таблицей результатов, если он создан."""
-        if not os.path.exists(DEFAULT_FILE):
+        """Открывает Excel-файл с результатами, если он создан."""
+        if not os.path.exists(DEFAULT_EXCEL_FILE):
             messagebox.showwarning(
                 "Нет данных",
-                "Таблица ещё не создана. Сначала сохраните анкету.",
+                "Excel-таблица ещё не создана. Сначала сохраните анкету.",
             )
             return
 
         if sys.platform == "win32":
-            os.startfile(DEFAULT_FILE)
+            os.startfile(DEFAULT_EXCEL_FILE)
         else:
-            path = os.path.abspath(DEFAULT_FILE)
+            path = os.path.abspath(DEFAULT_EXCEL_FILE)
             messagebox.showinfo("Файл таблицы", f"Файл находится здесь:\n{path}")
 
 
